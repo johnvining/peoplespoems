@@ -1,11 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import { marked } from 'marked'
-import { fetchEditors } from '../lib/sanity'
+import { fetchEditors, fetchPoemCount } from '../lib/sanity'
 // Paste the about copy directly into src/content/about.md — it's imported raw here.
 import introMd from '../content/about.md?raw'
 
-const editors = await fetchEditors()
+const [editors, poemCount] = await Promise.all([fetchEditors(), fetchPoemCount()])
 
 const introHtml = marked.parse(introMd, { breaks: true })
 ---
@@ -14,6 +14,8 @@ const introHtml = marked.parse(introMd, { breaks: true })
   <div class="page about-page">
 
     <div class="intro" set:html={introHtml} />
+
+    <p class="poem-count">The collection currently contains {poemCount} poems.</p>
 
     <p class="signature">&mdash; <a class="initials-link" href="/about#jv">JV</a></p>
 
@@ -52,6 +54,13 @@ const introHtml = marked.parse(introMd, { breaks: true })
   }
 
   .intro {
+    margin-bottom: 1.5rem;
+  }
+
+  .poem-count {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: #444;
     margin-bottom: 1.5rem;
   }
 

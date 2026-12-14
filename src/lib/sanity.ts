@@ -20,6 +20,11 @@ export async function fetchEditors(): Promise<Editor[]> {
   return client.fetch<Editor[]>(`*[_type == "editor"] | order(_createdAt asc) { _id, name, initials, email, url, bio }`)
 }
 
+export async function fetchPoemCount(): Promise<number> {
+  if (!projectId) return MOCK_POEMS.length
+  return client.fetch<number>(`count(*[_type == "poem" && defined(slug.current)])`)
+}
+
 // Public domain basis for each poem. Values are derived from the Cornell copyright chart:
 // https://guides.library.cornell.edu/copyright/publicdomain
 export type CopyrightStatus =
