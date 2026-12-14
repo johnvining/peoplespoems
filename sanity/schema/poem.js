@@ -19,7 +19,7 @@ export default {
       },
     },
     { name: 'title', title: 'Title', type: 'string' },
-    { name: 'body', title: 'Poem Text', type: 'text' },
+    { name: 'body', title: 'Poem Text', type: 'text', description: 'Use _text_ or __text__ for italics.' },
     { name: 'author', title: 'Author', type: 'string' },
     { name: 'source', title: 'Source', type: 'string' },
     { name: 'sourceUrlPrivate', title: 'Source URL (private)', type: 'url', description: 'Internal reference only — never displayed. Use for paywalled links (newspapers.com, etc.).' },

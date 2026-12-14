@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import { safeFetch } from '../../lib/sanity'
 import type { Poem } from '../../lib/sanity'
-import { firstLine, fmtDate, pubLabel, renderContext } from '../../lib/utils'
+import { firstLine, fmtDate, pubLabel, renderContext, renderPoemBody } from '../../lib/utils'
 import { COPYRIGHT } from '../../lib/copyright'
 
 export async function getStaticPaths() {
@@ -63,7 +63,7 @@ const sourceExtra = [poem.cityState, pubLabel(poem)].filter(Boolean).join(', ')
         )}
       </div>
 
-      <div class={`poem-body${isLong ? ' poem-body--long' : ''}`}>{poem.body}</div>
+      <div class={`poem-body${isLong ? ' poem-body--long' : ''}`} set:html={renderPoemBody(poem.body)} />
 
       {(dateFormatted || poem.context || poem.sourceUrlPublic || poem.source) && (
         <footer class="editorial">

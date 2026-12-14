@@ -8,6 +8,10 @@ Write decades with an apostrophe before the *s*: **1920's**, **1970's**. This wa
 
 Display in "double curly quotes" (`&ldquo;` / `&rdquo;`). When a poem has no title, show the first line in [square brackets] in a visually distinct style.
 
+## Poem text
+
+Use `_text_` or `__text__` in the poem body for italics. The markers must hug the text on one line. Underscores inside a word stay literal.
+
 ## Sources
 
 Italicize source names (newspapers, periodicals, books) by default. Set the `sourceNotItalic` flag in Sanity for sources that should not be italicized (e.g. individual letters, manuscripts, or other non-publication sources).
