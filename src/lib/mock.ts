@@ -18,7 +18,7 @@ export const MOCK_POEMS: Poem[] = [
     _id: 'mock-1',
     number: 1,
     title: 'Placeholder Poem Title',
-    body: `Lorem ipsum dolor sit amet,
+    body: `Lorem ipsum _dolor_ sit __amet__,
 consectetur adipiscing elit,
 sed do eiusmod tempor.
 

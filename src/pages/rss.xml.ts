@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss'
 import type { APIContext } from 'astro'
 import { safeFetch, type Poem } from '../lib/sanity'
-import { firstLine } from '../lib/utils'
+import { escapeHtml, firstLine, renderPoemBody } from '../lib/utils'
 
 function poemUrl(poem: Poem): string {
   const num = String(poem.number).padStart(5, '0')
@@ -11,9 +11,9 @@ function poemUrl(poem: Poem): string {
 function poemHtml(poem: Poem): string {
   const lines = poem.body
     .split('\n')
-    .map((l) => (l.trim() === '' ? '<br>' : `${l}<br>`))
+    .map((l) => (l.trim() === '' ? '<br>' : `${renderPoemBody(l)}<br>`))
     .join('\n')
-  const byline = poem.author ? `<p><em>— ${poem.author}</em></p>` : ''
+  const byline = poem.author ? `<p><em>— ${escapeHtml(poem.author)}</em></p>` : ''
   return `<p style="font-family:Georgia,serif;line-height:1.8">${lines}</p>${byline}`
 }
 

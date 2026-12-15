@@ -6,10 +6,10 @@ import { createHash } from 'node:crypto'
 import { list, put } from '@vercel/blob'
 import { safeFetch } from '../../lib/sanity'
 import type { Poem } from '../../lib/sanity'
-import { firstLine, pubLabel } from '../../lib/utils'
+import { firstLine, parsePoemText, poemPlainText, pubLabel } from '../../lib/utils'
 
 // Bump when rendering logic changes to invalidate all cached PNGs.
-const RENDER_VERSION = 'v2'
+const RENDER_VERSION = 'v3'
 const BLOB_PREFIX = 'og/'
 const hasBlobToken = !!process.env.BLOB_READ_WRITE_TOKEN
 
@@ -117,14 +117,38 @@ export const GET: APIRoute = async ({ params }) => {
     return lns.map(l => {
       if (!l.trim()) return d('', { height: fontSize * S * 0.65 })
       const leading = l.match(/^(\s+)/)?.[1].length ?? 0
-      const content = l.trimStart().length > maxChars ? l.trimStart().slice(0, maxChars - 1) + '...' : l.trimStart()
-      return d(content, {
-        fontFamily:  'Playfair Display',
-        fontStyle:   'normal',
-        fontSize:    fontSize * S,
-        color:       INK,
-        lineHeight,
-        paddingLeft: leading * fontSize * S * 0.32,
+      const trimmed = l.trimStart()
+      const truncated = poemPlainText(trimmed).length > maxChars
+      let remaining = truncated ? maxChars - 1 : Infinity
+      const segmentEls: unknown[] = []
+      for (const segment of parsePoemText(trimmed)) {
+        if (remaining <= 0) break
+        const text = segment.text.slice(0, remaining)
+        remaining -= text.length
+        if (text) {
+          segmentEls.push(d(text, {
+            fontFamily: 'Playfair Display',
+            fontStyle:  segment.italic ? 'italic' : 'normal',
+            fontSize:   fontSize * S,
+            color:      INK,
+            lineHeight,
+            whiteSpace: 'pre-wrap',
+          }))
+        }
+      }
+      if (truncated) {
+        segmentEls.push(d('...', {
+          fontFamily: 'Playfair Display',
+          fontStyle:  'normal',
+          fontSize:   fontSize * S,
+          color:      INK,
+          lineHeight,
+        }))
+      }
+      return d(segmentEls, {
+        flexDirection: 'row',
+        alignItems:    'baseline',
+        paddingLeft:   leading * fontSize * S * 0.32,
       })
     })
   }
@@ -179,7 +203,7 @@ export const GET: APIRoute = async ({ params }) => {
 
   // Pick the largest font size and fewest columns that fit the whole poem.
   // Try 3 columns only when lines are short enough to be readable at that width.
-  const maxLineLen = Math.max(0, ...lines.map(l => l.trimStart().length))
+  const maxLineLen = Math.max(0, ...lines.map(l => poemPlainText(l.trimStart()).length))
   const FONT_SIZES = [27, 22, 18, 16, 14, 13, 12]
 
   let chosen: { nCols: number; fontSize: number; maxChars: number; cols: string[][] } | null = null
