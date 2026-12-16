@@ -65,7 +65,26 @@ export default {
       validation: (Rule) => Rule.required(),
     },
   ],
+  orderings: [
+    {
+      title: 'ID, newest first',
+      name: 'numberDesc',
+      by: [{ field: 'number', direction: 'desc' }],
+    },
+    {
+      title: 'ID, oldest first',
+      name: 'numberAsc',
+      by: [{ field: 'number', direction: 'asc' }],
+    },
+  ],
   preview: {
-    select: { title: 'title', subtitle: 'author' },
+    select: { title: 'title', author: 'author', number: 'number' },
+    prepare({ title, author, number }) {
+      const id = number != null ? String(number).padStart(5, '0') : null
+      return {
+        title: title || 'Untitled',
+        subtitle: [id, author].filter(Boolean).join(' · '),
+      }
+    },
   },
 }
